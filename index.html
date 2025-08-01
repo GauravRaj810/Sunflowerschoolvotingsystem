@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunflower Votes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 0 1px #e2e8f0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        .main-content {
+            padding: 32px;
+            background: white;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 32px;
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 24px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: #718096;
+        }
+
+        .tab.active {
+            background: white;
+            color: #2d3748;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+        }
+
+        .tab:hover:not(.active) {
+            color: #4a5568;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .candidate-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .candidate-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .candidate-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f0f4ff, #ffffff);
+            box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .candidate-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            animation: checkmark 0.3s ease;
+        }
+
+        @keyframes checkmark {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .candidate-card input[type="radio"] {
+            display: none;
+        }
+
+        .candidate-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .candidate-photo {
+            width: 167px;
+            height: 160px;
+            border-radius: 12px;
+            background: #f0f4ff;
+            border: 3px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #667eea;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .candidate-symbol {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #667eea;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .candidate-card:hover .candidate-photo {
+            border-color: #667eea;
+            background: #e0e7ff;
+        }
+
+        .candidate-card.selected .candidate-photo {
+            border-color: #667eea;
+            background: #e0e7ff;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        .candidate-class {
+            color: #6b7280;
+            font-size: 0.8rem;
+            font-weight: 400;
+            margin: 0;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .results-container {
+            margin-top: 32px;
+        }
+
+        .position-results {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .position-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1f2937;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .vote-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border: 1px solid #f3f4f6;
+        }
+
+        .vote-bar:hover {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+
+        .candidate-info {
+            flex: 1;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .result-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            border: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #667eea;
+        }
+
+        .vote-count {
+            margin: 0 16px;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.875rem;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            flex: 2;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .student-form {
+            background: #f9fafb;
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 32px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .student-form h3 {
+            margin-bottom: 20px;
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .instruction-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instruction-box h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .instruction-box p {
+            margin: 0;
+            color: #4b5563;
+            font-size: 0.875rem;
+        }
+
+        .section-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #667eea;
+            margin: 32px 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .candidate-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .candidate-card {
+                min-height: 180px;
+            }
+
+            .tab-container {
+                flex-direction: column;
+            }
+
+            .tab {
+                margin-bottom: 4px;
+            }
+
+            .vote-bar {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .progress-bar {
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .shake-animation {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌻 Sunflower High School Election</h1>
+            <p>Vote for Junior & Senior Head Boy and Head Girl representatives</p>
+        </div>
+
+        <div class="main-content">
+            <div class="tab-container">
+                <button class="tab active" onclick="switchTab('voting')">Cast Vote</button>
+                <button class="tab" onclick="switchTab('results')">View Results</button>
+                <button class="tab" onclick="switchTab('admin')">Admin Panel</button>
+            </div>
+
+            <!-- Voting Tab -->
+            <div id="voting-tab" class="tab-content active">
+                <form id="voting-form">
+                    <div class="form-group">
+                        <label for="voterClass">Select Your Class:</label>
+                        <select id="voterClass" class="form-control" required>
+                            <option value="">-- Choose Your Class --</option>
+                        </select>
+                    </div>
+
+                    <div id="voting-positions"></div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 32px; padding: 16px;">
+                        🌻 Submit Vote
+                    </button>
+                </form>
+
+                <div id="vote-message"></div>
+            </div>
+
+            <!-- Results Tab -->
+            <div id="results-tab" class="tab-content">
+                <div class="results-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                        <h2 style="color: #1f2937; font-size: 1.5rem; font-weight: 600;">🌻 Election Results</h2>
+                        <button class="btn btn-secondary" onclick="refreshResults()">🔄 Refresh</button>
+                    </div>
+                    <div id="results-display"></div>
+                </div>
+            </div>
+
+            <!-- Admin Tab -->
+            <div id="admin-tab" class="tab-content">
+                <h2 style="color: #1f2937; font-size: 1.5rem; font-weight: 600; margin-bottom: 24px;">⚙️ Admin Panel</h2>
+                
+                <div class="student-form">
+                    <h3>Add New Candidate</h3>
+                    <form id="add-candidate-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Candidate Name:</label>
+                                <input type="text" id="candidateName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Class:</label>
+                                <select id="candidateClass" class="form-control" required>
+                                    <option value="">Select Class</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Position:</label>
+                                <select id="candidatePosition" class="form-control" required>
+                                    <option value="">Select Position</option>
+                                </select>
+                            </div>
+                            <div></div>
+                        </div>
+                        
+                        <!-- PLACEHOLDER: Add image upload functionality here -->
+                        <!-- You can add photo and symbol upload fields here when needed -->
+                        <!-- Example structure:
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Candidate Photo:</label>
+                                <input type="file" accept="image/*" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Election Symbol:</label>
+                                <input type="file" accept="image/*" class="form-control">
+                            </div>
+                        </div>
+                        -->
+                        
+                        <button type="submit" class="btn btn-success">➕ Add Candidate</button>
+                    </form>
+                </div>
+
+                <div class="student-form">
+                    <h3>Add New Position</h3>
+                    <form id="add-position-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Position Name:</label>
+                                <input type="text" id="positionName" class="form-control" placeholder="e.g., Head Boy, Sports Captain" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Eligible Classes:</label>
+                                <input type="text" id="positionClasses" class="form-control" placeholder="e.g., 9,10,11,12" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">➕ Add Position</button>
+                    </form>
+                </div>
+
+                <div class="admin-controls">
+                    <button class="btn btn-danger" onclick="resetElection()">🗑️ Reset Election</button>
+                    <button class="btn btn-secondary" onclick="exportResults()">📊 Export Results</button>
+                    <button class="btn btn-secondary" onclick="viewCandidates()">👥 View All Candidates</button>
+                </div>
+
+                <div id="admin-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize voting system data
+        let votingSystem = {
+            classes: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+            positions: {
+                'Junior Head Boy': { eligibleClasses: [9, 10], candidates: [] },
+                'Junior Head Girl': { eligibleClasses: [9, 10], candidates: [] },
+                'Senior Head Boy': { eligibleClasses: [11, 12], candidates: [] },
+                'Senior Head Girl': { eligibleClasses: [11, 12], candidates: [] }
+            },
+            votes: {},
+            votedUsers: new Set()
+        };
+
+        // Load data from memory
+        function loadData() {
+            if (Object.keys(votingSystem.votes).length === 0) {
+                addDemoCandidates();
+            }
+            initializeInterface();
+        }
+
+        function addDemoCandidates() {
+            const demoCandidates = [
+                // Junior Head Boy Candidates
+                { name: 'HarshRaj Singh', class: 10, position: 'Junior Head Boy', photo: './j-harshrajsingh-tiger.jpeg', symbol: './tiger.png' },
+                { name: 'Mayank Singh', class: 9, position: 'Junior Head Boy', photo: './j-mayank-singh-cricket.jpeg', symbol: './cricket_symbol.jpg' },
+                { name: 'Rahul Verma', class: 10, position: 'Junior Head Boy', photo: './j-rahul-verma-mountain (2).jpeg', symbol: './mountain_symbol.png' },
+                { name: 'Shlok Gupta', class: 9, position: 'Junior Head Boy', photo: './j-shlok-gupta-shield.jpeg', symbol: './symbol_shield.png' },
+                
+                // Junior Head Girl Candidates
+                { name: 'Reena singh', class: 10, position: 'Junior Head Girl', photo: './j-Reena-singh-school-uniform.jpeg', symbol: './schoolUniform.png' },
+                { name: 'Aanshi Yadav', class: 9, position: 'Junior Head Girl', photo: './j-Aanshi-yadav-bow-arrow.jpeg', symbol: './bow_arrow_symbol.png' },
+                { name: 'Ayushi Tiwari ', class: 10, position: 'Junior Head Girl', photo: './j-ayushi-tiwari-book.jpeg', symbol: './book_symbol.png' },
+                { name: 'Rashmi Singh', class: 10, position: 'Junior Head Girl', photo: './j-rashmi-singh-greenplant.jpeg', symbol: './green-plant-symbol.png' },
+                { name: 'Rashi Singh', class: 9, position: 'Junior Head Girl', photo: './j-rashi-singh-geometry-box.jpeg', symbol: './symbol_geometrybox.png' },
+                { name: 'Anjali  Yadav', class: 10, position: 'Junior Head Girl', photo: './j-anjali-yadav-pencil (2).jpeg', symbol: './pencil_symbol.png' },
+                { name: 'Anshika Tiwari', class: 9, position: 'Junior Head Girl', photo: './j-Anshika-tiwari-brain.jpeg', symbol: './brain_symbol.png' },
+                
+                // Senior Head Boy Candidates
+                { name: 'Ankit Keshari', class: 12, position: 'Senior Head Boy', photo: './s-Ankit-keshari-candle.jpeg', symbol: './Candle_symbol.png' },
+                { name: 'Abhishek Yadav', class: 11, position: 'Senior Head Boy', photo: './s-abhishek-yadav-mohan-lion.jpeg', symbol: './lion_symbol.png' },
+                { name: 'Aryan Dixit', class: 11, position: 'Senior Head Boy', photo: './s-aryan-dixit-eagle.jpeg', symbol: './eagle_symbol.png' },
+                { name: 'Ankit Raj', class: 11, position: 'Senior Head Boy', photo: './s-ankit-raj-singh-chalk-duster.jpeg', symbol: './chalkandduster_symbol.png' },
+                { name: 'Ashutosh Mishra', class: 12, position: 'Senior Head Boy', photo: './s-ashutosh-mishra-kite.jpeg', symbol: './Kite-symbol.png' },
+                { name: 'Nilesh Patel', class: 12, position: 'Senior Head Boy', photo: './s-patel-nilesh-school-bag.jpeg', symbol: './schoolbag_symbol.png' },
+                
+                // Senior Head Girl Candidates
+                { name: 'Arpita Shrivastav', class: 11, position: 'Senior Head Girl', photo: './s-arpita-srivastav-star.jpeg', symbol: './star_symbol.png' },
+                { name: 'Divyanhsi Shrivastav', class: 11, position: 'Senior Head Girl', photo: './s-divyanshi-shrivastav-computer.jpeg', symbol: './computer_symbol.png' },
+                { name: 'Shivani Pandey', class: 12, position: 'Senior Head Girl', photo: './s-shivani-pandey-aeroplane.jpeg', symbol: './aeroplane-symbol.png' },
+                { name: 'Shristi Pathak', class: 12, position: 'Senior Head Girl', photo: './s-shristi-pathak-Graduation-cap.jpeg', symbol: './graduation_cap_symbol.png' }
+            ];
+
+            demoCandidates.forEach(candidate => {
+                if (votingSystem.positions[candidate.position]) {
+                    votingSystem.positions[candidate.position].candidates.push({
+                        name: candidate.name,
+                        class: candidate.class,
+                        id: generateId(),
+                        photo: candidate.photo || null,
+                        symbol: candidate.symbol || null
+                    });
+                    
+                    if (!votingSystem.votes[candidate.position]) {
+                        votingSystem.votes[candidate.position] = {};
+                    }
+                    votingSystem.votes[candidate.position][candidate.name] = 0;
+                }
+            });
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        function initializeInterface() {
+            populateClassDropdowns();
+            renderVotingForm();
+            renderResults();
+            populateAdminDropdowns();
+        }
+
+        function populateClassDropdowns() {
+            const voterClassSelect = document.getElementById('voterClass');
+            const candidateClassSelect = document.getElementById('candidateClass');
+            
+            votingSystem.classes.forEach(cls => {
+                const option1 = document.createElement('option');
+                option1.value = cls;
+                option1.textContent = `Class ${cls}`;
+                voterClassSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = cls;
+                option2.textContent = `Class ${cls}`;
+                candidateClassSelect.appendChild(option2);
+            });
+        }
+
+        function populateAdminDropdowns() {
+            const positionSelect = document.getElementById('candidatePosition');
+            Object.keys(votingSystem.positions).forEach(position => {
+                const option = document.createElement('option');
+                option.value = position;
+                option.textContent = position;
+                positionSelect.appendChild(option);
+            });
+        }
+
+        function renderVotingForm() {
+            const voterClass = parseInt(document.getElementById('voterClass').value);
+            const votingPositions = document.getElementById('voting-positions');
+            
+            if (!voterClass) {
+                votingPositions.innerHTML = '<p style="text-align: center; color: #6b7280; margin: 40px 0;">Please select your class to see available positions.</p>';
+                return;
+            }
+
+            votingPositions.innerHTML = '';
+            
+            Object.entries(votingSystem.positions).forEach(([position, data]) => {
+                if (data.candidates.length > 0) {
+                    const positionDiv = document.createElement('div');
+                    positionDiv.className = 'form-group';
+                    
+                    positionDiv.innerHTML = `
+                        <label class="section-header">
+                            ${position} ${position.includes('Junior') ? '(Class 9-10)' : '(Class 11-12)'}
+                        </label>
+                        <div class="candidate-grid">
+                            ${data.candidates.map(candidate => `
+                                <div class="candidate-card" onclick="selectCandidate('${position}', '${candidate.name}', this)">
+                                    <input type="radio" name="${position}" value="${candidate.name}" required>
+                                    <div class="candidate-visual">
+                                        <div class="candidate-photo">
+                                            ${candidate.photo ? 
+                                                `<img src="${candidate.photo}" alt="${candidate.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">` : 
+                                                '👤'
+                                            }
+                                        </div>
+                                        <div class="candidate-symbol">
+                                            ${candidate.symbol ? 
+                                                `<img src="${candidate.symbol}" alt="Symbol" style="width:100%;height:100%;object-fit:contain;border-radius:12px;">` : 
+                                                '🏆'
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="candidate-name">${candidate.name}</div>
+                                    <div class="candidate-class">Class ${candidate.class}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    votingPositions.appendChild(positionDiv);
+                }
+            });
+
+            if (votingPositions.children.length === 0) {
+                votingPositions.innerHTML = '<p style="text-align: center; color: #6b7280; margin: 40px 0;">No candidates available at this time.</p>';
+            } else {
+                const instructionDiv = document.createElement('div');
+                instructionDiv.innerHTML = `
+                    <div class="instruction-box">
+                        <h3>🌻 Voting Instructions</h3>
+                        <p>Please vote for <strong>all four positions</strong>: Junior Head Boy, Junior Head Girl, Senior Head Boy, and Senior Head Girl. All students can vote for both junior and senior representatives.</p>
+                    </div>
+                `;
+                votingPositions.insertBefore(instructionDiv, votingPositions.firstChild);
+            }
+        }
+
+        function selectCandidate(position, candidateName, cardElement) {
+            const cards = cardElement.parentElement.querySelectorAll('.candidate-card');
+            cards.forEach(card => {
+                card.classList.remove('selected');
+                card.classList.remove('shake-animation');
+            });
+            
+            cardElement.classList.add('shake-animation');
+            
+            setTimeout(() => {
+                cardElement.classList.add('selected');
+                cardElement.querySelector('input[type="radio"]').checked = true;
+                cardElement.classList.remove('shake-animation');
+            }, 200);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'results') {
+                renderResults();
+            }
+        }
+
+        function submitVote() {
+            const form = document.getElementById('voting-form');
+            const formData = new FormData(form);
+            const voterClass = parseInt(document.getElementById('voterClass').value);
+            const userId = `student_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            
+            const studentKey = `${voterClass}_${userId}`;
+            if (votingSystem.votedUsers.has(studentKey)) {
+                showMessage('vote-message', 'You have already voted! Each student can only vote once.', 'error');
+                return;
+            }
+
+            let votesSubmitted = 0;
+            let requiredVotes = Object.keys(votingSystem.positions).length;
+            
+            Object.entries(votingSystem.positions).forEach(([position, data]) => {
+                const selectedCandidate = formData.get(position);
+                if (selectedCandidate) {
+                    if (!votingSystem.votes[position]) {
+                        votingSystem.votes[position] = {};
+                    }
+                    if (!votingSystem.votes[position][selectedCandidate]) {
+                        votingSystem.votes[position][selectedCandidate] = 0;
+                    }
+                    votingSystem.votes[position][selectedCandidate]++;
+                    votesSubmitted++;
+                }
+            });
+
+            if (votesSubmitted === requiredVotes) {
+                votingSystem.votedUsers.add(studentKey);
+                showMessage('vote-message', `🌻 Thank you! Your votes for all positions have been successfully submitted. Class ${voterClass} student vote recorded.`, 'success');
+                form.reset();
+                renderVotingForm();
+            } else {
+                showMessage('vote-message', `Please vote for all ${requiredVotes} positions (Junior Head Boy, Junior Head Girl, Senior Head Boy, Senior Head Girl) before submitting.`, 'error');
+            }
+        }
+
+        function renderResults() {
+            const resultsDisplay = document.getElementById('results-display');
+            resultsDisplay.innerHTML = '';
+
+            // Add statistics
+            const totalVotesCount = Object.values(votingSystem.votes).reduce((total, positionVotes) => {
+                return total + Object.values(positionVotes).reduce((sum, count) => sum + count, 0);
+            }, 0);
+
+            const statsDiv = document.createElement('div');
+            statsDiv.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">${votingSystem.votedUsers.size}</div>
+                        <div class="stat-label">Students Voted</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${totalVotesCount}</div>
+                        <div class="stat-label">Total Votes Cast</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${Object.keys(votingSystem.positions).length}</div>
+                        <div class="stat-label">Active Positions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${Object.values(votingSystem.positions).reduce((total, pos) => total + pos.candidates.length, 0)}</div>
+                        <div class="stat-label">Total Candidates</div>
+                    </div>
+                </div>
+            `;
+            resultsDisplay.appendChild(statsDiv);
+
+            Object.entries(votingSystem.positions).forEach(([position, data]) => {
+                if (data.candidates.length === 0) return;
+
+                const positionDiv = document.createElement('div');
+                positionDiv.className = 'position-results';
+                
+                const votes = votingSystem.votes[position] || {};
+                const totalVotes = Object.values(votes).reduce((sum, count) => sum + count, 0);
+                
+                let resultsHTML = `<div class="position-title">${position}</div>`;
+                
+                if (totalVotes === 0) {
+                    resultsHTML += '<p style="color: #6b7280; text-align: center;">No votes cast yet</p>';
+                } else {
+                    const sortedCandidates = data.candidates
+                        .map(candidate => ({
+                            ...candidate,
+                            votes: votes[candidate.name] || 0
+                        }))
+                        .sort((a, b) => b.votes - a.votes);
+
+                    sortedCandidates.forEach(candidate => {
+                        const percentage = totalVotes > 0 ? (candidate.votes / totalVotes * 100).toFixed(1) : 0;
+                        resultsHTML += `
+                            <div class="vote-bar">
+                                <div class="candidate-info">
+                                    <div class="result-photo">
+                                        ${candidate.photo ? 
+                                            `<img src="${candidate.photo}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : 
+                                            '👤'
+                                        }
+                                    </div>
+                                    <div>
+                                        ${candidate.name}<br>
+                                        <small style="color: #6b7280;">Class ${candidate.class}</small>
+                                    </div>
+                                </div>
+                                <div class="vote-count">${candidate.votes} votes</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <div style="margin-left: 10px; font-weight: 600; font-size: 0.875rem; min-width: 50px;">${percentage}%</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                positionDiv.innerHTML = resultsHTML;
+                resultsDisplay.appendChild(positionDiv);
+            });
+        }
+
+        function addCandidate() {
+            const name = document.getElementById('candidateName').value.trim();
+            const cls = parseInt(document.getElementById('candidateClass').value);
+            const position = document.getElementById('candidatePosition').value;
+            
+            if (!name || !cls || !position) {
+                showMessage('admin-message', 'Please fill all required fields.', 'error');
+                return;
+            }
+
+            if (!votingSystem.positions[position].eligibleClasses.includes(cls)) {
+                showMessage('admin-message', `Class ${cls} students cannot run for ${position}. ${position.includes('Junior') ? 'Junior positions are for Classes 9-10' : 'Senior positions are for Classes 11-12'}.`, 'error');
+                return;
+            }
+
+            const exists = votingSystem.positions[position].candidates.some(c => c.name === name);
+            if (exists) {
+                showMessage('admin-message', 'Candidate already exists for this position.', 'error');
+                return;
+            }
+
+            // Add candidate to the system
+            votingSystem.positions[position].candidates.push({
+                name: name,
+                class: cls,
+                id: generateId(),
+                photo: null,
+                symbol: null
+            });
+
+            // Initialize vote count
+            if (!votingSystem.votes[position]) {
+                votingSystem.votes[position] = {};
+            }
+            votingSystem.votes[position][name] = 0;
+
+            // Show success message and reset form
+            showMessage('admin-message', `✅ ${name} added successfully as candidate for ${position}.`, 'success');
+            document.getElementById('add-candidate-form').reset();
+            renderVotingForm();
+        }
+
+        function addPosition() {
+            const name = document.getElementById('positionName').value.trim();
+            const classesStr = document.getElementById('positionClasses').value.trim();
+
+            if (!name || !classesStr) {
+                showMessage('admin-message', 'Please fill all fields.', 'error');
+                return;
+            }
+
+            const classes = classesStr.split(',').map(c => parseInt(c.trim())).filter(c => !isNaN(c));
+            if (classes.length === 0) {
+                showMessage('admin-message', 'Please provide valid class numbers separated by commas.', 'error');
+                return;
+            }
+
+            if (votingSystem.positions[name]) {
+                showMessage('admin-message', 'Position already exists.', 'error');
+                return;
+            }
+
+            votingSystem.positions[name] = {
+                eligibleClasses: classes,
+                candidates: []
+            };
+
+            showMessage('admin-message', `✅ Position "${name}" added successfully.`, 'success');
+            document.getElementById('add-position-form').reset();
+            populateAdminDropdowns();
+        }
+
+        function resetElection() {
+            if (confirm('Are you sure you want to reset the entire election? This will delete all votes and cannot be undone.')) {
+                votingSystem.votes = {};
+                votingSystem.votedUsers.clear();
+                Object.keys(votingSystem.positions).forEach(position => {
+                    votingSystem.positions[position].candidates.forEach(candidate => {
+                        if (!votingSystem.votes[position]) {
+                            votingSystem.votes[position] = {};
+                        }
+                        votingSystem.votes[position][candidate.name] = 0;
+                    });
+                });
+                
+                showMessage('admin-message', '✅ Election reset successfully.', 'success');
+                renderResults();
+            }
+        }
+
+        function exportResults() {
+            let csvContent = "Position,Candidate,Class,Votes\n";
+            
+            Object.entries(votingSystem.positions).forEach(([position, data]) => {
+                data.candidates.forEach(candidate => {
+                    const votes = (votingSystem.votes[position] && votingSystem.votes[position][candidate.name]) || 0;
+                    csvContent += `"${position}","${candidate.name}",${candidate.class},${votes}\n`;
+                });
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'election_results.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showMessage('admin-message', '✅ Results exported successfully.', 'success');
+        }
+
+        function viewCandidates() {
+            let candidateList = '';
+            Object.entries(votingSystem.positions).forEach(([position, data]) => {
+                candidateList += `\n${position}:\n`;
+                if (data.candidates.length === 0) {
+                    candidateList += '  No candidates\n';
+                } else {
+                    data.candidates.forEach(candidate => {
+                        candidateList += `  - ${candidate.name} (Class ${candidate.class})\n`;
+                    });
+                }
+            });
+            
+            alert('All Candidates:' + candidateList);
+        }
+
+        function refreshResults() {
+            renderResults();
+            showMessage('vote-message', '✅ Results refreshed.', 'success');
+            setTimeout(() => {
+                document.getElementById('vote-message').innerHTML = '';
+            }, 2000);
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type === 'error' ? 'error' : 'success'}">${message}</div>`;
+            
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        // Event listeners
+        document.getElementById('voterClass').addEventListener('change', renderVotingForm);
+        
+        document.getElementById('voting-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitVote();
+        });
+        
+        document.getElementById('add-candidate-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            addCandidate();
+        });
+        
+        document.getElementById('add-position-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            addPosition();
+        });
+
+        // Initialize the system
+        loadData();
+    </script>
+</body>
+</html>
